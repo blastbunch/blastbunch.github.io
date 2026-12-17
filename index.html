@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blast Bunch – Games</title>
+    <meta
+      name="description"
+      content="The Blast Bunch team makes small pixel-art games for iPhone and Android, including Blast Bunch."
+    />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+      /* Press Start 2P (SIL Open Font License, see fonts/OFL.txt), served from this site. */
+      @font-face {
+        font-family: 'Press Start 2P';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('fonts/press-start-2p-latin-400-normal.woff2') format('woff2');
+      }
+
+      /* Colours from the game's palette: arena floor, stone walls, bomb sparks. */
+      :root {
+        --floor: #2c2b30;
+        --floor-dark: #232227;
+        --floor-edge: #1a191d;
+        --outline: #1d1a24;
+        --stone: #d2bd8f;
+        --stone-light: #e4d3ab;
+        --stone-dark: #937d56;
+        --panel: #10101e;
+        --panel-edge: #2a2a44;
+        --text: #ece8df;
+        --muted: #b4afbd;
+        --yellow: #ffd23f;
+        --orange: #ff7a1a;
+        --red: #e04646;
+        --blue: #3f7ee8;
+        --pixel: 'Press Start 2P', ui-monospace, monospace;
+        --px: 4px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background-color: var(--floor);
+        /* 48 px floor tiles, like the arena. */
+        background-image:
+          linear-gradient(var(--floor-dark) 2px, transparent 2px),
+          linear-gradient(90deg, var(--floor-dark) 2px, transparent 2px);
+        background-size: 48px 48px;
+        font:
+          16px/1.65 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 16px 48px;
+      }
+
+      h1,
+      h2,
+      .btn,
+      .tag {
+        font-family: var(--pixel);
+        font-weight: 400;
+        letter-spacing: 0.02em;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(18px, 5.2vw, 30px);
+        line-height: 1.4;
+        color: var(--yellow);
+        text-shadow:
+          var(--px) var(--px) 0 var(--orange),
+          calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--outline);
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        font-size: clamp(13px, 3.6vw, 16px);
+        line-height: 1.5;
+        color: var(--yellow);
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      a {
+        color: var(--yellow);
+      }
+
+      a:focus-visible,
+      .btn:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 3px;
+      }
+
+      .tag {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 6px 10px;
+        font-size: 10px;
+        color: var(--outline);
+        background: var(--stone);
+        box-shadow: inset 0 -3px 0 var(--stone-dark);
+      }
+
+      /* Pixel frame: hard edges with notched corners, no rounded borders. */
+      .panel {
+        position: relative;
+        margin: 0 0 28px;
+        padding: 24px 20px;
+        background: var(--panel);
+        box-shadow:
+          0 calc(var(--px) * -1) 0 0 var(--panel-edge),
+          0 var(--px) 0 0 var(--panel-edge),
+          calc(var(--px) * -1) 0 0 0 var(--panel-edge),
+          var(--px) 0 0 0 var(--panel-edge),
+          0 calc(var(--px) * 3) 0 0 var(--outline);
+      }
+
+      .stone {
+        background: var(--stone);
+        color: var(--outline);
+        box-shadow:
+          0 calc(var(--px) * -1) 0 0 var(--stone-light),
+          0 var(--px) 0 0 var(--stone-dark),
+          calc(var(--px) * -1) 0 0 0 var(--stone-light),
+          var(--px) 0 0 0 var(--stone-dark),
+          0 calc(var(--px) * 3) 0 0 var(--outline);
+      }
+
+      .stone h2,
+      .stone a:not(.btn) {
+        color: #6b2410;
+      }
+
+      .stone .muted {
+        color: #5e4f37;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .game {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .icon {
+        display: block;
+        width: 160px;
+        height: 160px;
+        border: var(--px) solid var(--outline);
+        box-shadow: var(--px) var(--px) 0 var(--outline);
+      }
+
+      .logo {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        margin: -4px 0 14px -6px;
+      }
+
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 16px 12px;
+        font-size: 11px;
+        line-height: 1.4;
+        text-decoration: none;
+        color: #fff;
+        background: var(--blue);
+        box-shadow:
+          inset 0 calc(var(--px) * -1) 0 #2a52a6,
+          0 0 0 var(--px) var(--outline),
+          var(--px) calc(var(--px) * 2) 0 var(--px) var(--outline);
+      }
+
+      .btn:hover {
+        filter: brightness(1.1);
+      }
+
+      .btn:active {
+        transform: translateY(var(--px));
+      }
+
+      .btn.play {
+        color: var(--outline);
+        background: var(--yellow);
+        box-shadow:
+          inset 0 calc(var(--px) * -1) 0 #bf8f1a,
+          0 0 0 var(--px) var(--outline),
+          var(--px) calc(var(--px) * 2) 0 var(--px) var(--outline);
+      }
+
+      .btn small {
+        display: block;
+        margin-top: 6px;
+        font-size: 8px;
+        opacity: 0.8;
+      }
+
+      .available {
+        margin: 24px 0 0;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      /* Store badges side by side, centred, same height; Apple asks for clear space of at
+         least a quarter of the badge height around it. They wrap onto two rows if needed. */
+      .stores {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-top: 14px;
+      }
+
+      .stores a {
+        display: block;
+        line-height: 0;
+      }
+
+      .stores img {
+        display: block;
+        width: auto;
+        height: 56px;
+      }
+
+      ul.facts {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      ul.facts li {
+        position: relative;
+        margin: 6px 0;
+        padding-left: 22px;
+      }
+
+      /* Tiny pixel bomb as the bullet. */
+      ul.facts li::before {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 0.55em;
+        width: 10px;
+        height: 10px;
+        background: var(--outline);
+        box-shadow:
+          2px -4px 0 -2px var(--stone-dark),
+          6px -6px 0 -3px var(--orange);
+      }
+
+      footer {
+        font-size: 13px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--muted);
+      }
+
+      @media (max-width: 560px) {
+        main {
+          padding-top: 24px;
+        }
+
+        .panel {
+          padding: 20px 16px;
+        }
+
+        .game {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .icon {
+          width: 120px;
+          height: 120px;
+        }
+
+        .buttons {
+          flex-direction: column;
+        }
+
+        /* Two badges + gap fit side by side down to ~340 px wide screens, never below
+           Apple's 40 px minimum height. */
+        .stores {
+          gap: 12px;
+        }
+
+        .stores img {
+          height: clamp(40px, calc((100vw - 76px) / 6.8), 56px);
+        }
+
+        .btn {
+          text-align: center;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="panel">
+        <span class="tag">INDIE GAME DEVELOPER</span>
+        <h1>BLAST BUNCH</h1>
+        <p>
+          Hi! I make small, colourful pixel-art games for iPhone and Android: quick to pick up, fun
+          in short bursts, and playable offline. Everything in them, from the art to the chiptune music, is
+          made from scratch.
+        </p>
+      </header>
+
+      <section class="panel stone" aria-labelledby="blast-bunch">
+        <div class="game">
+          <img
+            class="icon"
+            src="assets/blast-bunch-icon.png"
+            width="160"
+            height="160"
+            alt="Blast Bunch app icon: a kid in a blue helmet next to a big lit bomb"
+          />
+          <div>
+            <h2 id="blast-bunch">
+              <img
+                class="logo"
+                src="assets/blast-bunch-logo.png"
+                width="600"
+                height="150"
+                alt="Blast Bunch"
+              />
+            </h2>
+            <p>
+              <strong>Drop bombs, grab power-ups and outlast 1–3 computer rivals.</strong> A fast
+              arena game for 2 to 4 players with freshly generated maps, three difficulty levels
+              and sudden-death finales. Play offline or online with friends.
+            </p>
+            <ul class="facts">
+              <li>Pixel art, chiptune music and touch controls made for phones</li>
+              <li>Power-ups: +1 Bomb, +1 Fire, Speed and Kick</li>
+              <li>Free. Ads only between matches, never while you play</li>
+            </ul>
+          </div>
+        </div>
+        <p class="available">Available on iPhone and Android</p>
+        <!-- The official store badges, unchanged: both drawn at the same height. -->
+        <div class="stores">
+          <a href="https://apps.apple.com/app/blast-bunch/id6830381296">
+            <img
+              src="assets/app-store-badge.svg"
+              width="120"
+              height="40"
+              alt="Download on the App Store"
+            />
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=com.farukharbeed.blastbunch">
+            <img
+              src="assets/google-play-badge.png"
+              width="478"
+              height="142"
+              alt="Get it on Google Play"
+            />
+          </a>
+        </div>
+        <div class="buttons">
+          <a class="btn" href="/privacy/">PRIVACY POLICY</a>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="contact">
+        <h2 id="contact">CONTACT</h2>
+        <p>
+          Questions, bug reports or ideas? Email me at
+          <a href="mailto:farooqcb1999@gmail.com">farooqcb1999@gmail.com</a>.
+        </p>
+        <p class="muted">
+          Privacy: <a href="/privacy/">Blast Bunch privacy policy</a>.
+        </p>
+      </section>
+
+      <footer>
+        <p>© 2026 Blast Bunch · Font: Press Start 2P (<a href="fonts/OFL.txt">OFL</a>)</p>
+      </footer>
+    </main>
+  </body>
+</html>
